@@ -7,4 +7,6 @@ import edu.iuh.jobhunter.domain.User;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
+    // find user by email
+    User findByEmail(String email);
 }

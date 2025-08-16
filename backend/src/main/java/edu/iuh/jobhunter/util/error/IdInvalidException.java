@@ -1,4 +1,4 @@
-package edu.iuh.jobhunter.service.error;
+package edu.iuh.jobhunter.util.error;
 
 public class IdInvalidException extends Exception {
     public IdInvalidException(String message) {
