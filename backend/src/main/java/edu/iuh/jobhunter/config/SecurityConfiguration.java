@@ -6,12 +6,15 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
@@ -39,8 +42,9 @@ public class SecurityConfiguration {
                 .csrf(c -> c.disable())
                 .authorizeHttpRequests(
                         authz -> authz
-                                .requestMatchers("/").permitAll() // Cho phép truy cập vào endpoint "/" mà không cần xác thực
-                                .anyRequest().permitAll())
+                                .requestMatchers("/", "/auth/login").permitAll() // Cho phép truy cập vào endpoint "/" và "/auth/login" mà không cần xác thực
+                                .anyRequest().authenticated())
+                .oauth2ResourceServer(oath2 -> oath2.jwt(Customizer.withDefaults())) // Cấu hình để sử dụng JWT làm phương thức xác thực cho các endpoint khác
                 .formLogin(f -> f.disable()) // tắt form login mặc định của Spring Security
 
                 // Nói cho Spring Security không tạo session, vì chúng ta sẽ sử dụng JWT để xác thực người dùng
@@ -48,6 +52,7 @@ public class SecurityConfiguration {
         return http.build();
     }
 
+    // cấu hình JwtEncoder và JwtDecoder để mã hóa và giải mã JWT token sử dụng secret key được cấu hình trong application.properties
     @Bean
     public JwtEncoder jwtEncoder() {
         return new NimbusJwtEncoder(new ImmutableSecret<>(getSecretKey()));
@@ -56,5 +61,21 @@ public class SecurityConfiguration {
     private SecretKey getSecretKey() {
         byte[] keyBytes = Base64.from(jwtKey).decode();
         return new SecretKeySpec(keyBytes, 0, keyBytes.length, SecurityUtil.JWT_ALGORITHM.getName());
+    }
+
+    // cấu hình JwtDecoder để giải mã JWT token và kiểm tra tính hợp lệ của token khi người dùng gửi yêu cầu đến các endpoint cần xác thực
+    @Bean
+    public JwtDecoder jwtDecoder() {
+        NimbusJwtDecoder jwtDecoder = NimbusJwtDecoder.withSecretKey(
+                getSecretKey()).macAlgorithm(SecurityUtil.JWT_ALGORITHM).build();
+
+        return token -> {
+            try {
+                return jwtDecoder.decode(token);
+            } catch (Exception e) {
+                System.out.println(">>> JWT error: " + e.getMessage());
+                throw e;
+            }
+        };
     }
 }
