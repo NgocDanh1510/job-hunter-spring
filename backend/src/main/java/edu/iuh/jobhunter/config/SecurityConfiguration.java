@@ -16,6 +16,10 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
+import org.springframework.security.oauth2.server.resource.web.access.BearerTokenAccessDeniedHandler;
 import org.springframework.security.web.SecurityFilterChain;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
@@ -37,14 +41,23 @@ public class SecurityConfiguration {
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http,
+            CustomAuthenticationEntryPoint customAuthenticationEntryPoint) throws Exception {
         http
                 .csrf(c -> c.disable())
                 .authorizeHttpRequests(
                         authz -> authz
                                 .requestMatchers("/", "/auth/login").permitAll() // Cho phép truy cập vào endpoint "/" và "/auth/login" mà không cần xác thực
                                 .anyRequest().authenticated())
-                .oauth2ResourceServer(oath2 -> oath2.jwt(Customizer.withDefaults())) // Cấu hình để sử dụng JWT làm phương thức xác thực cho các endpoint khác
+                .oauth2ResourceServer(
+                        oath2 -> oath2
+                                .jwt(Customizer.withDefaults())// Tách Bear Token ra khỏi header Authorization và giải mã token để lấy thông tin người dùng
+                                .authenticationEntryPoint(customAuthenticationEntryPoint))// Cấu hình để sử dụng CustomAuthenticationEntryPoint để xử lý lỗi khi người dùng không có quyền truy cập vào một endpoint nào đó
+                // .exceptionHandling(
+                //         exceptions -> exceptions
+                //                 .authenticationEntryPoint(customAuthenticationEntryPoint) //401
+                //                 .accessDeniedHandler(new BearerTokenAccessDeniedHandler()) //403
+                // )
                 .formLogin(f -> f.disable()) // tắt form login mặc định của Spring Security
 
                 // Nói cho Spring Security không tạo session, vì chúng ta sẽ sử dụng JWT để xác thực người dùng
@@ -77,5 +90,18 @@ public class SecurityConfiguration {
                 throw e;
             }
         };
+    }
+
+    // convert data chứa trong token, lưu vào SecurityContext để sử dụng trong các controller
+    @Bean
+    public JwtAuthenticationConverter jwtAuthenticationConverter() {
+        JwtGrantedAuthoritiesConverter grantedAuthoritiesConverter = new JwtGrantedAuthoritiesConverter();
+        grantedAuthoritiesConverter.setAuthorityPrefix("");
+        grantedAuthoritiesConverter.setAuthoritiesClaimName("user");
+
+        JwtAuthenticationConverter jwtAuthenticationConverter = new JwtAuthenticationConverter();
+        jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(grantedAuthoritiesConverter);
+
+        return jwtAuthenticationConverter;
     }
 }

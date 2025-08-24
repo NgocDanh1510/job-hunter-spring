@@ -2,7 +2,6 @@ package edu.iuh.jobhunter.util;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
@@ -27,6 +26,7 @@ public class SecurityUtil {
         this.jwtEncoder = jwtEncoder;
     }
 
+    // phương thức tạo JWT token từ thông tin người dùng đã xác thực, bao gồm tên người dùng và các quyền của người dùng
     public String createToken(Authentication authentication) {
         Instant now = Instant.now();
         Instant validity = now.plus(this.jwtExpiration, ChronoUnit.SECONDS);

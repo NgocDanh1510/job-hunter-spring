@@ -19,13 +19,12 @@ import edu.iuh.jobhunter.domain.RestResponse;
 @RestControllerAdvice
 public class GlobalException extends Exception {
 
-    // Xử lý id truyền lên không hợp lệ
-    @ExceptionHandler(value = { IdInvalidException.class, UsernameNotFoundException.class,
-            BadCredentialsException.class })
-    public ResponseEntity<RestResponse<Object>> handleIdInvalidException(IdInvalidException idInvalidException) {
+    // Xử lý lỗi khi username hoặc password không hợp lệ khi login, trả về lỗi 400 Bad Request
+    @ExceptionHandler(value = { UsernameNotFoundException.class, BadCredentialsException.class })
+    public ResponseEntity<RestResponse<Object>> handleIdInvalidException(Exception exception) {
         RestResponse<Object> res = new RestResponse<Object>();
         res.setStatusCode(HttpStatus.BAD_REQUEST.value());
-        res.setError(idInvalidException.getMessage());
+        res.setError(exception.getMessage());
         res.setMessage("Exception occurred");
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(res);
     }
