@@ -15,7 +15,6 @@ import edu.iuh.jobhunter.domain.RestResponse;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.RequiredArgsConstructor;
 
 // lớp này là một implementation của AuthenticationEntryPoint, được sử dụng để xử lý lỗi khi người dùng không có quyền truy cập vào một endpoint nào đó.
 // Khi người dùng cố gắng truy cập vào một endpoint mà họ không có quyền truy cập, Spring Security sẽ gọi phương thức commence của lớp này để trả về một response lỗi cho client.
@@ -44,7 +43,7 @@ public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint 
                 .map(Throwable::getMessage)
                 .orElse(authException.getMessage());
         res.setError(errorMessage);
-        
+
         res.setMessage(
                 "Token không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại để lấy token mới.");
 
