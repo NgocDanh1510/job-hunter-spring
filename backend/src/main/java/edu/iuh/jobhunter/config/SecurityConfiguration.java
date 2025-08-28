@@ -47,7 +47,7 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(
                         authz -> authz
                                 .requestMatchers("/", "/auth/login").permitAll() // Cho phép truy cập vào endpoint "/" và "/auth/login" mà không cần xác thực
-                                .anyRequest().authenticated())
+                                .anyRequest().authenticated()) // Yêu cầu xác thực cho tất cả các endpoint khác
                 .oauth2ResourceServer(
                         oath2 -> oath2
                                 .jwt(Customizer.withDefaults())// Tách Bear Token ra khỏi header Authorization và giải mã token để lấy thông tin người dùng
