@@ -1,7 +1,6 @@
 package edu.iuh.jobhunter.util.error;
 
-import java.util.List;
-
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -11,42 +10,76 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-import edu.iuh.jobhunter.domain.RestResponse;
+import edu.iuh.jobhunter.domain.response.RestResponse;
 
-// Class này sẽ xử lý tất cả các exception của controller, nếu có exception nào được throw ra thì sẽ được xử lý ở đây
-// Phạm vị global, tất cả các controller đều có thể sử dụng được
+import java.io.FileNotFoundException;
+import java.util.List;
+import java.util.stream.Collectors;
+
 @RestControllerAdvice
-public class GlobalException extends Exception {
-
-    // Xử lý lỗi khi username hoặc password không hợp lệ khi login, trả về lỗi 400 Bad Request
-    @ExceptionHandler(value = { UsernameNotFoundException.class, BadCredentialsException.class })
-    public ResponseEntity<RestResponse<Object>> handleIdInvalidException(Exception exception) {
-        RestResponse<Object> res = new RestResponse<Object>();
+public class GlobalException {
+    @ExceptionHandler(value = {UsernameNotFoundException.class, BadCredentialsException.class, IdInvalidException.class})
+    public ResponseEntity<RestResponse<Object>> handleIdInvalidException(Exception ex) {
+        RestResponse<Object> res = new RestResponse<>();
         res.setStatusCode(HttpStatus.BAD_REQUEST.value());
-        res.setError(exception.getMessage());
-        res.setMessage("Exception occurred");
+        res.setError(ex.getMessage());
+        res.setMessage("Exception occurs...");
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(res);
     }
 
-    // Xử lý lỗi validate dữ liệu truyền lên khi login
-    @ExceptionHandler(value = MethodArgumentNotValidException.class)
-    public ResponseEntity<RestResponse<Object>> handleMethodArgumentNotValidException(
-            MethodArgumentNotValidException e) {
 
-        // Lấy thông tin lỗi từ exception
-        BindingResult bindingResult = e.getBindingResult();
-        final List<FieldError> fieldErrors = bindingResult.getFieldErrors();
+    //    username/password trong
+    @ExceptionHandler(value = {MethodArgumentNotValidException.class})
+    public ResponseEntity<RestResponse<Object>> validationError(MethodArgumentNotValidException ex) {
+        BindingResult result = ex.getBindingResult();
+        final List<FieldError> fieldErrors = result.getFieldErrors();
 
-        // Tạo response trả về cho client
-        RestResponse<Object> res = new RestResponse<Object>();
+        RestResponse<Object> res = new RestResponse<>();
         res.setStatusCode(HttpStatus.BAD_REQUEST.value());
-        res.setError(e.getBody().getDetail());
+        res.setError(ex.getBody().getDetail());
+        List<String> errors = fieldErrors.stream().map(FieldError::getDefaultMessage).collect(Collectors.toList());
+        res.setMessage(errors.size() > 1 ? errors : errors.get(0));
 
-        // Lấy tất cả các lỗi và trả về cho client, nếu có nhiều lỗi thì trả về một list, nếu chỉ có một lỗi thì trả về một string
-        List<String> errorMessages = fieldErrors.stream().map(f -> f.getDefaultMessage()).toList();
-        res.setMessage(errorMessages.size() > 1 ? errorMessages : errorMessages.get(0));
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(res);
+    }
 
+    @ExceptionHandler(value = {ConstraintViolationException.class})
+    public ResponseEntity<RestResponse<Object>> handleConstraintViolation(ConstraintViolationException ex) {
+
+        RestResponse<Object> res = new RestResponse<>();
+        res.setStatusCode(HttpStatus.BAD_REQUEST.value());
+
+        // Lấy danh sách lỗi
+        List<String> errors = ex.getConstraintViolations()
+                .stream()
+                .map(violation -> violation.getMessage())
+                .collect(Collectors.toList());
+
+        res.setError("Validation failed");
+        res.setMessage(errors.size() > 1 ? errors : errors.get(0));
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(res);
+    }
+
+    //khi url sai
+    @ExceptionHandler(value = {NoResourceFoundException.class})
+    public ResponseEntity<RestResponse<Object>> handleNotFoundException(Exception ex) {
+        RestResponse<Object> res = new RestResponse<>();
+        res.setStatusCode(HttpStatus.NOT_FOUND.value());
+        res.setError(ex.getMessage());
+        res.setMessage("404 Not Found. URL may not exist");
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(res);
+    }
+
+    //validate file upload
+    @ExceptionHandler(value = {StorageException.class})
+    public ResponseEntity<RestResponse<Object>> handleFileUploadException(Exception ex) {
+        RestResponse<Object> res = new RestResponse<>();
+        res.setStatusCode(HttpStatus.BAD_REQUEST.value());
+        res.setError(ex.getMessage());
+        res.setMessage("Exception upload file...");
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(res);
     }
 
