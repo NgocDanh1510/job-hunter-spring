@@ -109,10 +109,13 @@ public class ResumeController {
             }
         }
 
-        Specification<Resume> jobInSpec = filterSpecificationConverter.convert(filterBuilder.field("job")
-                .in(filterBuilder.input(arrJobIds)).get());
-
-        Specification<Resume> finalSpec = jobInSpec.and(spec);
+        Specification<Resume> finalSpec = spec;
+        
+        if (arrJobIds != null && !arrJobIds.isEmpty()) {
+            Specification<Resume> jobInSpec = filterSpecificationConverter.convert(filterBuilder.field("job")
+                    .in(filterBuilder.input(arrJobIds)).get());
+            finalSpec = jobInSpec.and(spec);
+        }
 
         return ResponseEntity.ok().body(this.resumeService.fetchAllResume(finalSpec, pageable));
     }

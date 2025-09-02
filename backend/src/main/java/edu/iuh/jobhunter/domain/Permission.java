@@ -1,7 +1,6 @@
 package edu.iuh.jobhunter.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import edu.iuh.jobhunter.util.SecurityUtil;
 import jakarta.persistence.*;

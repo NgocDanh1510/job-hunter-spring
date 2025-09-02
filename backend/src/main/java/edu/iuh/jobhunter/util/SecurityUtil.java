@@ -97,7 +97,7 @@ public class SecurityUtil {
         NimbusJwtDecoder jwtDecoder = NimbusJwtDecoder.withSecretKey(
                 getSecretKey()).macAlgorithm(SecurityUtil.JWT_ALGORITHM).build();
         try {
-          return jwtDecoder.decode(token);
+            return jwtDecoder.decode(token);
         } catch (Exception e) {
             System.out.println(">>> Refresh Token error: " + e.getMessage());
             throw e;
@@ -105,23 +105,20 @@ public class SecurityUtil {
 
     }
 
-    /**
-     * Get the login of the current user.
-     *
-     * @return the login of the current user.
-     */
+    // Lấy thông tin người dùng login
     public static Optional<String> getCurrentUserLogin() {
         SecurityContext securityContext = SecurityContextHolder.getContext();
         return Optional.ofNullable(extractPrincipal(securityContext.getAuthentication()));
     }
 
+    // Hàm trích xuất thông tin người dùng từ Authentication
     private static String extractPrincipal(Authentication authentication) {
         if (authentication == null) {
             return null;
         } else if (authentication.getPrincipal() instanceof UserDetails springSecurityUser) {
             return springSecurityUser.getUsername();
         } else if (authentication.getPrincipal() instanceof Jwt jwt) {
-            return jwt.getSubject();
+            return jwt.getSubject(); // Lấy thông tin email từ subject của JWT
         } else if (authentication.getPrincipal() instanceof String s) {
             return s;
         }
@@ -133,22 +130,22 @@ public class SecurityUtil {
      *
      * @return the JWT of the current user.
      */
-    public static Optional<String> getCurrentUserJWT() {
-        SecurityContext securityContext = SecurityContextHolder.getContext();
-        return Optional.ofNullable(securityContext.getAuthentication())
-                .filter(authentication -> authentication.getCredentials() instanceof String)
-                .map(authentication -> (String) authentication.getCredentials());
-    }
+    // public static Optional<String> getCurrentUserJWT() {
+    //     SecurityContext securityContext = SecurityContextHolder.getContext();
+    //     return Optional.ofNullable(securityContext.getAuthentication())
+    //             .filter(authentication -> authentication.getCredentials() instanceof String)
+    //             .map(authentication -> (String) authentication.getCredentials());
+    // }
 
     /**
      * Check if a user is authenticated.
      *
      * @return true if the user is authenticated, false otherwise.
      */
-//    public static boolean isAuthenticated() {
-//        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-//        return authentication != null && getAuthorities(authentication).noneMatch(AuthoritiesConstants.ANONYMOUS::equals);
-//    }
+    //    public static boolean isAuthenticated() {
+    //        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+    //        return authentication != null && getAuthorities(authentication).noneMatch(AuthoritiesConstants.ANONYMOUS::equals);
+    //    }
 
     /**
      * Checks if the current user has any of the authorities.
@@ -156,12 +153,12 @@ public class SecurityUtil {
      * @param authorities the authorities to check.
      * @return true if the current user has any of the authorities, false otherwise.
      */
-//    public static boolean hasCurrentUserAnyOfAuthorities(String... authorities) {
-//        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-//        return (
-//                authentication != null && getAuthorities(authentication).anyMatch(authority -> Arrays.asList(authorities).contains(authority))
-//        );
-//    }
+    //    public static boolean hasCurrentUserAnyOfAuthorities(String... authorities) {
+    //        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+    //        return (
+    //                authentication != null && getAuthorities(authentication).anyMatch(authority -> Arrays.asList(authorities).contains(authority))
+    //        );
+    //    }
 
     /**
      * Checks if the current user has none of the authorities.
@@ -169,9 +166,9 @@ public class SecurityUtil {
      * @param authorities the authorities to check.
      * @return true if the current user has none of the authorities, false otherwise.
      */
-//    public static boolean hasCurrentUserNoneOfAuthorities(String... authorities) {
-//        return !hasCurrentUserAnyOfAuthorities(authorities);
-//    }
+    //    public static boolean hasCurrentUserNoneOfAuthorities(String... authorities) {
+    //        return !hasCurrentUserAnyOfAuthorities(authorities);
+    //    }
 
     /**
      * Checks if the current user has a specific authority.
@@ -179,11 +176,11 @@ public class SecurityUtil {
      * @param authority the authority to check.
      * @return true if the current user has the authority, false otherwise.
      */
-//    public static boolean hasCurrentUserThisAuthority(String authority) {
-//        return hasCurrentUserAnyOfAuthorities(authority);
-//    }
-//
-//    private static Stream<String> getAuthorities(Authentication authentication) {
-//        return authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority);
-//    }
+    //    public static boolean hasCurrentUserThisAuthority(String authority) {
+    //        return hasCurrentUserAnyOfAuthorities(authority);
+    //    }
+    //
+    //    private static Stream<String> getAuthorities(Authentication authentication) {
+    //        return authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority);
+    //    }
 }
