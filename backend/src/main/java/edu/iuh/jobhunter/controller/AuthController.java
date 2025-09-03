@@ -55,6 +55,7 @@ public class AuthController {
 
         Authentication authentication = authenticationManagerBuilder.getObject().authenticate(authenticationToken);
 
+        //       Lưu thông tin người dùng đã xác thực vào SecurityContext để có thể sử dụng trong các phần khác của ứng dụng
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
         ResLoginDTO resLoginDTO = new ResLoginDTO();
@@ -108,13 +109,18 @@ public class AuthController {
         return ResponseEntity.ok().body(userGetAccount);
     }
 
+    // Hàm này sẽ được gọi khi người dùng gửi yêu cầu đến endpoint /auth/refresh để lấy một access token mới bằng cách sử dụng refresh token 
+    // đã lưu trong cookie của trình duyệt.
     @GetMapping("/auth/refresh")
     @ApiMessage("Get User by refresh token")
     public ResponseEntity<ResLoginDTO> getFreshToken(
-            @CookieValue(name = "refresh_token") String refresh_token) throws IdInvalidException {
+            @CookieValue(name = "refresh_token", defaultValue = "abc") String refresh_token) throws IdInvalidException {
+        if(refresh_token.equals("abc")){
+            throw new IdInvalidException("Bạn không có refresh token ở cookie, vui lòng đăng nhập lại");
+        }
         //        check valid
         Jwt decodedToken = this.securityUtil.checkValidRefreshToken(refresh_token);
-        String email = decodedToken.getSubject();
+        String email = decodedToken.getSubject();// lấy ra được email từ refresh token
 
         //        check user by token + email
         User currentUser = this.userService.getUserByRefreshTokenAndEmail(refresh_token, email);
@@ -141,11 +147,11 @@ public class AuthController {
         String new_refresh_token = this.securityUtil.createRefreshToken(email, resLoginDTO);
 
         //        update user
-        this.userService.updateUserToken(refresh_token, email);
+        this.userService.updateUserToken(new_refresh_token, email);
 
         //        set cookies
         ResponseCookie resCookies = ResponseCookie
-                .from("refresh_token", refresh_token)
+                .from("refresh_token", new_refresh_token)
                 .httpOnly(true)
                 .secure(true)
                 .path("/")

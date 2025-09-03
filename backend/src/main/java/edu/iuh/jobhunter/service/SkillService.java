@@ -1,7 +1,7 @@
 package edu.iuh.jobhunter.service;
 
-import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DataIntegrityViolationException;
+import java.util.Optional;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -10,9 +10,6 @@ import org.springframework.stereotype.Service;
 import edu.iuh.jobhunter.domain.Skill;
 import edu.iuh.jobhunter.domain.response.ResultPaginationDTO;
 import edu.iuh.jobhunter.repository.SkillRepository;
-import edu.iuh.jobhunter.util.error.IdInvalidException;
-
-import java.util.Optional;
 
 @Service
 public class SkillService {

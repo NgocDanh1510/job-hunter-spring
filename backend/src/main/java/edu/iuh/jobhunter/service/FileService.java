@@ -18,6 +18,7 @@ public class FileService {
     @Value("${king.upload-file.base-uri}")
     private String baseUri;
 
+    // tạo thư mục nếu chưa tồn tại, nếu đã tồn tại thì không làm gì cả
     public void createDirectory(String folder) throws URISyntaxException {
         URI uri = new URI(folder);
         Path path = Paths.get(uri);
@@ -35,6 +36,7 @@ public class FileService {
         }
     }
 
+    // lưu file vào thư mục đã tạo, trả về tên file đã được đổi tên để tránh trùng lặp
     public String store(MultipartFile file, String folder) throws URISyntaxException, IOException {
         String finalName = System.currentTimeMillis() + "-" + file.getOriginalFilename();
         URI uri = new URI(baseUri + folder + "/" + finalName);

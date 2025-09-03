@@ -20,7 +20,8 @@ import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalException {
-    @ExceptionHandler(value = {UsernameNotFoundException.class, BadCredentialsException.class, IdInvalidException.class})
+    @ExceptionHandler(value = { UsernameNotFoundException.class, BadCredentialsException.class,
+            IdInvalidException.class })
     public ResponseEntity<RestResponse<Object>> handleIdInvalidException(Exception ex) {
         RestResponse<Object> res = new RestResponse<>();
         res.setStatusCode(HttpStatus.BAD_REQUEST.value());
@@ -29,9 +30,8 @@ public class GlobalException {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(res);
     }
 
-
     //    username/password trong
-    @ExceptionHandler(value = {MethodArgumentNotValidException.class})
+    @ExceptionHandler(value = { MethodArgumentNotValidException.class })
     public ResponseEntity<RestResponse<Object>> validationError(MethodArgumentNotValidException ex) {
         BindingResult result = ex.getBindingResult();
         final List<FieldError> fieldErrors = result.getFieldErrors();
@@ -45,7 +45,7 @@ public class GlobalException {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(res);
     }
 
-    @ExceptionHandler(value = {ConstraintViolationException.class})
+    @ExceptionHandler(value = { ConstraintViolationException.class })
     public ResponseEntity<RestResponse<Object>> handleConstraintViolation(ConstraintViolationException ex) {
 
         RestResponse<Object> res = new RestResponse<>();
@@ -64,7 +64,7 @@ public class GlobalException {
     }
 
     //khi url sai
-    @ExceptionHandler(value = {NoResourceFoundException.class})
+    @ExceptionHandler(value = { NoResourceFoundException.class })
     public ResponseEntity<RestResponse<Object>> handleNotFoundException(Exception ex) {
         RestResponse<Object> res = new RestResponse<>();
         res.setStatusCode(HttpStatus.NOT_FOUND.value());
@@ -74,13 +74,23 @@ public class GlobalException {
     }
 
     //validate file upload
-    @ExceptionHandler(value = {StorageException.class})
+    @ExceptionHandler(value = { StorageException.class })
     public ResponseEntity<RestResponse<Object>> handleFileUploadException(Exception ex) {
         RestResponse<Object> res = new RestResponse<>();
         res.setStatusCode(HttpStatus.BAD_REQUEST.value());
         res.setError(ex.getMessage());
         res.setMessage("Exception upload file...");
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(res);
+    }
+
+    // xử lý lỗi khi không có quyền truy cập vào endpoint
+    @ExceptionHandler(value = { PermissionException.class })
+    public ResponseEntity<RestResponse<Object>> handlePermissionException(Exception ex) {
+        RestResponse<Object> res = new RestResponse<>();
+        res.setStatusCode(HttpStatus.FORBIDDEN.value());
+        res.setError(ex.getMessage());
+        res.setMessage("Permission denied");
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(res);
     }
 
 }
