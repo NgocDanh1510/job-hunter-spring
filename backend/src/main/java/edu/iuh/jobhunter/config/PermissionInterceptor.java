@@ -16,7 +16,7 @@ import edu.iuh.jobhunter.util.error.PermissionException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-@Transactional
+// @Transactional
 public class PermissionInterceptor implements HandlerInterceptor {
 
     @Autowired

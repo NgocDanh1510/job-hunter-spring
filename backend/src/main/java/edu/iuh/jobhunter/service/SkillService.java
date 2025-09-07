@@ -58,6 +58,9 @@ public class SkillService {
         Optional<Skill> skill = this.skillRepository.findById(id);
         Skill currentSkill = skill.get();
         currentSkill.getJobs().forEach(job -> job.getSkills().remove(currentSkill));
+
+        // Remove skill from subscriber
+        currentSkill.getSubscribers().forEach(sub -> sub.getSkills().remove(currentSkill));
         this.skillRepository.delete(currentSkill);
     }
 }
