@@ -5,32 +5,24 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import edu.iuh.jobhunter.service.EmailService;
+import edu.iuh.jobhunter.service.SubscriberService;
 import edu.iuh.jobhunter.util.annotation.ApiMessage;
 
 @RestController
 @RequestMapping("/api/v1")
 public class EmailController {
     private final EmailService emailService;
+    private final SubscriberService subscriberService;
 
-    public EmailController(EmailService emailService) {
+    public EmailController(EmailService emailService, SubscriberService subscriberService) {
         this.emailService = emailService;
+        this.subscriberService = subscriberService;
     }
 
     @GetMapping("/email")
     @ApiMessage("Send simple email")
     public String sendSimpleEmail() {
-        // this.emailService.sendSimpleEmail();
-        // this.emailService.sendEmailSync(
-        //         "nguyentannghi5722@gmail.com",
-        //         "Test Email",
-        //         "<h1><b>This is a test email sent from Spring Boot application.</b></h1>",
-        //         false,
-        //         true);
-        this.emailService.sendEmailFromTemplateSync(
-                "nguyentannghi5722@gmail.com",
-                "Test Email From Template",
-                "job");
-
+        this.subscriberService.sendSubscribersEmailJobs();
         return "Email sent successfully!";
     }
 }

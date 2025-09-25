@@ -50,8 +50,8 @@ const ModalUser = (props: IProps) => {
                 role: { label: dataInit.role?.name, value: dataInit.role?.id },
                 company: { label: dataInit.company?.name, value: dataInit.company?.id },
             })
-        }
 
+        }
     }, [dataInit]);
 
     const submitUser = async (valuesForm: any) => {
@@ -174,6 +174,7 @@ const ModalUser = (props: IProps) => {
                     role: { label: dataInit.role?.name, value: dataInit.role?.id },
                     company: { label: dataInit.company?.name, value: dataInit.company?.id },
                 } : {}}
+
             >
                 <Row gutter={16}>
                     <Col lg={12} md={12} sm={24} xs={24}>
