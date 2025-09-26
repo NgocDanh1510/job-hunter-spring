@@ -93,4 +93,14 @@ public class GlobalException {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(res);
     }
 
+    // xử lý tât cả các lỗi khác chưa được xử lý ở trên
+    // @ExceptionHandler(Exception.class)
+    // public ResponseEntity<RestResponse<Object>> handleAllException(Exception ex) {
+    //     RestResponse<Object> res = new RestResponse<Object>();
+    //     res.setStatusCode(HttpStatus.INTERNAL_SERVER_ERROR.value());
+    //     res.setMessage(ex.getMessage());
+    //     res.setError("Internal Server Error");
+    //     return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(res);
+    // }
+
 }
