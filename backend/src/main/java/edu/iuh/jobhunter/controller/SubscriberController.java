@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import edu.iuh.jobhunter.domain.Subscriber;
 import edu.iuh.jobhunter.service.SubscriberService;
+import edu.iuh.jobhunter.util.SecurityUtil;
 import edu.iuh.jobhunter.util.annotation.ApiMessage;
 import edu.iuh.jobhunter.util.error.IdInvalidException;
 import jakarta.validation.Valid;
@@ -41,6 +42,15 @@ public class SubscriberController {
             throw new IdInvalidException("Subscriber with id " + subscriber.getId() + " not found");
         }
         return ResponseEntity.ok(this.subscriberService.update(subDB, subscriber));
+    }
+
+    @PostMapping("/subscribers/skills")
+    @ApiMessage("Get subscribers by skills")
+    public ResponseEntity<Subscriber> getSubscribeBySkill() throws IdInvalidException {
+        String email = SecurityUtil.getCurrentUserLogin().isPresent() == true
+                ? SecurityUtil.getCurrentUserLogin().get()
+                : "";
+        return ResponseEntity.ok().body(this.subscriberService.findByEmail(email));
     }
 
 }
