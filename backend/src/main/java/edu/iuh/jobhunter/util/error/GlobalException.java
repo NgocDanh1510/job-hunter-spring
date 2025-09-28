@@ -19,6 +19,17 @@ import jakarta.validation.ConstraintViolationException;
 
 @RestControllerAdvice
 public class GlobalException {
+    // xử lý tât cả các lỗi khác chưa được xử lý ở trên
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<RestResponse<Object>> handleAllException(Exception ex) {
+        RestResponse<Object> res = new RestResponse<Object>();
+        res.setStatusCode(HttpStatus.INTERNAL_SERVER_ERROR.value());
+        res.setMessage(ex.getMessage());
+        res.setError("Internal Server Error");
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(res);
+    }
+
+    // xử lý lỗi khi id không hợp lệ, ví dụ như email đã tồn tại, subscriber không tồn tại, ...
     @ExceptionHandler(value = { UsernameNotFoundException.class, BadCredentialsException.class,
             IdInvalidException.class })
     public ResponseEntity<RestResponse<Object>> handleIdInvalidException(Exception ex) {
@@ -91,15 +102,5 @@ public class GlobalException {
         res.setMessage(ex.getMessage());
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(res);
     }
-
-    // xử lý tât cả các lỗi khác chưa được xử lý ở trên
-    // @ExceptionHandler(Exception.class)
-    // public ResponseEntity<RestResponse<Object>> handleAllException(Exception ex) {
-    //     RestResponse<Object> res = new RestResponse<Object>();
-    //     res.setStatusCode(HttpStatus.INTERNAL_SERVER_ERROR.value());
-    //     res.setMessage(ex.getMessage());
-    //     res.setError("Internal Server Error");
-    //     return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(res);
-    // }
 
 }
